@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next To You | Premium Alltags-Assistes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+:root {
+            --sand: #C9AA87;
+            --sand-light: #E8D9C5;
+            --stone: #D6CEC6;
+            --bronze: #9A6C45;
+            --coffee: #5B4537;
+            --deep: #1E1410;
+            --cream: #FAF7F3;
+            --white: #ffffff;
+            --accent: #B8834E;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--cream);
+            color: var(--deep);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Playfair Display', serif; }
+
+        /* ── Cursor ring effect (desktop only) ── */
+        .cursor { display: none; }
+        .cursor-ring { display: none; }
+        @media (hover: hover) and (pointer: fine) {
+            .cursor-ring {
+                display: block; width: 22px; height: 22px;
+                border: 2px solid rgba(201,170,135,0.6);
+                border-radius: 50%;
+                position: fixed; pointer-events: none; z-index: 9998;
+                transform: translate(-50%,-50%);
+                transition: width 0.35s cubic-bezier(0.22,1,0.36,1),
+                            height 0.35s cubic-bezier(0.22,1,0.36,1),
+                            opacity 0.35s,
+                            border-color 0.35s;
+            }
+        }
+
+        /* ══════════════════════════════
+           HEADER — fixed, always dark background
+        ══════════════════════════════ */
+        .header {
+            position: fixed; top: 0; width: 100%;
+            z-index: 1000;
+            background: rgba(28,16,9,0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(201,170,135,0.15);
+            transition: background 0.4s, box-shadow 0.4s;
+        }
+        .header.scrolled {
+            background: rgba(28,16,9,0.98);
+            backdrop-filter: blur(24px);
+            box-shadow: 0 4px 32px rgba(0,0,0,0.5);
+            border-bottom: 1px solid rgba(201,170,135,0.25);
+        }
+        .navbar {
+            max-width: 1280px; margin: 0 auto;
+            padding: 22px 48px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo-wrap { display: flex; align-items: center; gap: 11px; text-decoration: none; flex-shrink: 0; }
+        .logo-img {
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.05rem; font-weight: 700;
+            color: white; letter-spacing: 0.3px;
+        }
+        .logo-text span { color: var(--sand); }
+
+        .desktop-nav { display: flex; align-items: center; gap: 30px; }
+        .desktop-nav a {
+            text-decoration: none; color: rgba(255,255,255,0.88);
+            font-size: 0.86rem; font-weight: 500; letter-spacing: 0.4px;
+            position: relative; padding-bottom: 3px;
+            transition: color 0.2s;
+        }
+        .desktop-nav a::after {
+            content: ''; position: absolute; bottom: 0; left: 0;
+            width: 0; height: 1px; background: var(--sand);
+            transition: width 0.3s;
+        }
+        .desktop-nav a:hover { color: white; }
+        .desktop-nav a:hover::after { width: 100%; }
+
+        .btn-cta {
+            border: 1.5px solid rgba(255,255,255,0.55);
+            color: white; padding: 10px 24px; border-radius: 50px;
+            text-decoration: none; font-size: 0.85rem; font-weight: 600;
+            letter-spacing: 0.4px; transition: all 0.3s; flex-shrink: 0;
+        }
+        .btn-cta:hover { background: var(--sand); border-color: var(--sand); color: var(--deep); transform: translateY(-1px); }
+
+        /* Hamburger */
+        .hamburger {
+            display: none; flex-direction: column; gap: 5px;
+            cursor: pointer; background: none; border: none; padding: 4px;
+        }
+        .hamburger span {
+            display: block; width: 25px; height: 2px;
+            background: white; border-radius: 2px; transition: all 0.3s;
+        }
+        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* Mobile overlay menu */
+        .mobile-menu {
+            display: none; flex-direction: column;
+            position: fixed; inset: 0;
+            background: rgba(18,11,7,0.99);
+            z-index: 999; padding: 110px 36px 50px;
+            justify-content: center;
+        }
+        .mobile-menu.open { display: flex; }
+        .mobile-menu a {
+            text-decoration: none; color: white;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.3rem; font-weight: 600;
+            padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+            letter-spacing: 0.3px;
+            transition: color 0.2s;
+        }
+        .mobile-menu a:hover { color: var(--sand); }
+        .mobile-cta {
+            margin-top: 28px !important;
+            background: var(--sand) !important; color: var(--deep) !important;
+            border-radius: 50px !important; text-align: center !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            font-size: 0.92rem !important; border: none !important;
+            padding: 13px 36px !important; font-weight: 700 !important;
+        }
+
+        /* ══════════════════════════════
+           HERO — full viewport, dark photo overlay
+        ══════════════════════════════ */
+        .hero {
+            position: relative; min-height: 100vh;
+            display: flex; align-items: center; overflow: hidden;
+            background: var(--deep);
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: url('photo13.jpg') center center / cover no-repeat;
+            transform: scale(1.05);
+            transition: transform 9s ease;
+        }
+        .hero.loaded .hero-bg { transform: scale(1); }
+        .hero-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(110deg, rgba(18,10,6,0.84) 0%, rgba(18,10,6,0.55) 55%, rgba(18,10,6,0.22) 100%);
+        }
+        .hero-content {
+            position: relative; z-index: 2;
+            max-width: 1280px; margin: 0 auto;
+            padding: 120px 48px 80px; width: 100%;
+            display: flex; flex-direction: column; justify-content: center;
+            min-height: 100vh;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            border: 1px solid rgba(201,170,135,0.45);
+            background: rgba(201,170,135,0.1);
+            color: var(--sand); padding: 6px 18px; border-radius: 50px;
+            font-size: 0.72rem; font-weight: 600;
+            letter-spacing: 2px; text-transform: uppercase;
+            margin-bottom: 28px; backdrop-filter: blur(4px);
+        }
+        .hero-badge::before {
+            content: ''; width: 6px; height: 6px;
+            background: var(--sand); border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.25} }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.4rem, 5vw, 4.4rem);
+            font-weight: 700; line-height: 1.1;
+            color: white; margin-bottom: 24px; max-width: 640px;
+        }
+        .hero h1 em { color: var(--sand); font-style: italic; }
+
+        .hero-brand-line {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.78rem; font-weight: 700;
+            color: var(--sand);
+            letter-spacing: 5px; text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .hero-desc {
+            font-size: 0.88rem; color: rgba(255,255,255,0.58);
+            max-width: 420px; margin-bottom: 42px;
+            line-height: 1.85; font-weight: 300;
+        }
+        .hero-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+
+        .btn-primary {
+            background: var(--sand); color: var(--deep);
+            padding: 14px 34px; border-radius: 50px;
+            text-decoration: none; font-size: 0.9rem; font-weight: 700;
+            transition: all 0.3s; border: none; cursor: pointer; display: inline-block;
+        }
+        .btn-primary:hover { background: white; transform: translateY(-2px); box-shadow: 0 10px 32px rgba(0,0,0,0.28); }
+
+        .btn-ghost {
+            border: 1.5px solid rgba(255,255,255,0.38);
+            color: white; padding: 14px 34px; border-radius: 50px;
+            text-decoration: none; font-size: 0.9rem; font-weight: 600;
+            transition: all 0.3s; display: inline-block;
+        }
+        .btn-ghost:hover { border-color: var(--sand); color: var(--sand); }
+
+        /* Stats bar */
+        .hero-stats { display: flex; margin-top: 64px; max-width: 480px; }
+        .hero-stat {
+            flex: 1; padding: 18px 20px; text-align: center;
+            background: rgba(255,255,255,0.07); backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .hero-stat:first-child { border-radius: 12px 0 0 12px; }
+        .hero-stat:last-child  { border-radius: 0 12px 12px 0; }
+        .hero-stat + .hero-stat { border-left: none; }
+        .stat-num { display: block; font-family:'Playfair Display',serif; font-size: 1.9rem; font-weight: 700; color: var(--sand); line-height: 1; }
+        .stat-label { display: block; font-size: 0.7rem; color: rgba(255,255,255,0.55); margin-top: 5px; letter-spacing: 0.5px; }
+
+
+
+        /* ── MARQUEE ── */
+        .marquee-wrap { background: var(--deep); padding: 16px 0; overflow: hidden; }
+        .marquee-track { display: flex; gap: 48px; animation: marquee 22s linear infinite; width: max-content; }
+        @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+        .marquee-item { display: flex; align-items: center; gap: 12px; color: var(--sand); font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; font-weight: 500; }
+        .marquee-dot { width: 4px; height: 4px; background: var(--bronze); border-radius: 50%; }
+
+        /* ── GALLERY STRIP ── */
+        .gallery-strip { padding: 56px 48px; }
+        .strip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1280px; margin: 0 auto; }
+        .strip-item { border-radius: 14px; overflow: hidden; height: 300px; }
+        .strip-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.25,0.46,0.45,0.94); }
+        .strip-item:hover img { transform: scale(1.08); }
+        @keyframes stripFadeUp {
+            from { opacity: 0; transform: translateY(28px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .strip-item.reveal.active { animation: stripFadeUp 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+        /* ── ABOUT ── */
+        .about { padding: 110px 48px; }
+        .about-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .section-tag { color: var(--bronze); font-size: 0.72rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 16px; }
+        .about h2 { font-weight: 700; line-height: 1.12; margin-bottom: 22px; }
+        .about h2 em { color: var(--bronze); }
+        .about p { color: var(--coffee); font-weight: 300; line-height: 1.9; margin-bottom: 16px; font-size: 0.95rem; }
+        .about-cta { margin-top: 32px; }
+        .btn-dark { background: var(--deep); color: white; padding: 13px 32px; border-radius: 50px; text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: all 0.3s; display: inline-block; }
+        .btn-dark:hover { background: var(--bronze); transform: translateY(-2px); }
+        .about-visual { position: relative; }
+        .about-img-wrap { border-radius: 20px; overflow: hidden; height: 490px; }
+        .about-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .about-badge-float {
+            position: absolute; top: -16px; right: -16px;
+            background: linear-gradient(135deg, var(--bronze), var(--accent));
+            color: white; border-radius: 50%;
+            width: 106px; height: 106px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; box-shadow: 0 8px 26px rgba(154,108,69,0.45);
+        }
+        .about-badge-float span:first-child { font-family:'Playfair Display',serif; font-size: 1.8rem; font-weight: 700; line-height: 1; }
+        .about-badge-float span:last-child { font-size: 0.62rem; letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; opacity: 0.85; }
+
+        /* ── PRICING ── */
+        .pricing { padding: 110px 48px; background: var(--deep); }
+        .pricing-inner { max-width: 1280px; margin: 0 auto; }
+        .section-tag-light { color: var(--sand); font-size: 0.72rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 16px; }
+        .pricing h2 { color: white; margin-bottom: 12px; font-weight: 700; }
+        .pricing-sub { color: var(--stone); font-weight: 300; max-width: 460px; margin-bottom: 52px; font-size: 0.93rem; line-height: 1.75; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .price-card { border: 1px solid rgba(201,170,135,0.14); border-radius: 18px; padding: 30px 22px; transition: all 0.35s; }
+        .price-card:hover { border-color: var(--sand); transform: translateY(-5px); background: rgba(201,170,135,0.04); }
+        .price-card.featured { background: linear-gradient(145deg, var(--bronze), var(--accent)); border-color: transparent; }
+        .price-card.featured:hover { transform: translateY(-7px); }
+        .price-tag-label { color: var(--sand); font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 16px; display: block; }
+        .price-card.featured .price-tag-label { color: rgba(255,255,255,0.7); }
+        .price-amount { font-family:'Playfair Display',serif; font-size: 2.5rem; font-weight: 700; color: white; line-height: 1; }
+        .price-amount sup { font-size: 1.1rem; }
+        .price-period { color: var(--stone); font-size: 0.76rem; margin: 8px 0 20px; }
+        .price-card.featured .price-period { color: rgba(255,255,255,0.65); }
+        .price-features { list-style: none; }
+        .price-features li { color: var(--stone); font-size: 0.84rem; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; gap: 8px; align-items: flex-start; }
+        .price-card.featured .price-features li { color: rgba(255,255,255,0.88); border-bottom-color: rgba(255,255,255,0.12); }
+        .price-features li::before { content:'✓'; color: var(--sand); flex-shrink:0; font-size:0.76rem; margin-top:2px; }
+        .price-card.featured .price-features li::before { color: white; }
+        .price-note { margin-top: 16px; color: var(--sand); font-size: 0.76rem; }
+        .price-card.featured .price-note { color: rgba(255,255,255,0.8); }
+
+        /* ── GLOBAL SECTION HEADING SIZE (same across all sections) ── */
+        .section-h2,
+        .about h2,
+        .pricing h2,
+        .services-header-left h2,
+        .reviews-header h2,
+        .contact-left h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.4rem, 3.8vw, 3.4rem) !important;
+            font-weight: 700; line-height: 1.12; margin-bottom: 12px;
+            white-space: normal !important;
+        }
+
+        /* ── SERVICES — modern horizontal editorial layout ── */
+        .services { padding: 110px 48px; background: var(--cream); }
+        .services-inner { max-width: 1280px; margin: 0 auto; }
+        .services-header { margin-bottom: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+        .services-header-left { display: flex; flex-direction: column; gap: 6px; }
+        .services-header-left .section-tag { margin-bottom: 0; }
+        .services-header-left h2 { margin-bottom: 0; }
+        .services-header-desc { display: none; }
+        .services-header-count { display: none; }
+        .services-body { display: flex; flex-direction: column; gap: 32px; }
+        .services-desc { color: var(--coffee); font-weight: 300; line-height: 1.8; font-size: 0.92rem; max-width: 560px; }
+        .services-rows { display: flex; flex-direction: column; }
+
+        .service-row {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 1px solid var(--stone);
+            transition: box-shadow 0.35s, transform 0.35s;
+            background: white;
+            opacity: 1;
+            transform: none;
+        }
+
+        .service-row:hover {
+            box-shadow: 0 16px 48px rgba(30,20,16,0.09);
+            transform: translateY(-3px);
+        }
+        .service-row:active {
+            box-shadow: 0 0 0 3px var(--sand), 0 24px 64px rgba(154,108,69,0.4) !important;
+            transform: scale(0.994) translateY(-1px) !important;
+            transition: box-shadow 0.1s, transform 0.1s;
+        }
+        .service-row:nth-child(even) { grid-template-columns: 300px 1fr; }
+        .service-row:nth-child(even) .service-row-img { order: 0; }
+        .service-row:nth-child(even) .service-row-body { order: 1; }
+
+        .service-row-img {
+            position: relative; overflow: hidden; height: 220px;
+        }
+        .service-row-img img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.7s ease;
+        }
+        .service-row:hover .service-row-img img { transform: scale(1.06); }
+        .service-row-img-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(18,10,6,0.45) 0%, rgba(18,10,6,0.1) 100%);
+        }
+        .service-row-age {
+            position: absolute; bottom: 18px; left: 20px;
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 2px;
+            text-transform: uppercase; color: white;
+            background: rgba(154,108,69,0.88);
+            padding: 5px 14px; border-radius: 50px;
+            backdrop-filter: blur(4px);
+        }
+
+        .service-row-body {
+            padding: 26px 34px;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .service-row-label {
+            font-size: 0.68rem; font-weight: 700; letter-spacing: 2.5px;
+            text-transform: uppercase; color: var(--bronze); margin-bottom: 10px;
+        }
+        .service-row-body h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.3rem, 2vw, 1.7rem); font-weight: 700;
+            color: var(--deep); margin-bottom: 12px; line-height: 1.25;
+        }
+        .service-row-desc {
+            font-size: 0.88rem; color: var(--coffee);
+            font-weight: 300; line-height: 1.8; margin-bottom: 20px;
+        }
+        .service-row-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+        .service-row-tag {
+            font-size: 0.72rem; color: var(--coffee);
+            background: var(--cream); border: 1px solid var(--stone);
+            padding: 4px 12px; border-radius: 50px;
+            transition: all 0.2s;
+        }
+        .service-row:hover .service-row-tag { border-color: var(--sand); color: var(--deep); }
+
+        @media (max-width: 1100px) {
+            .service-row, .service-row:nth-child(even) { grid-template-columns: 320px 1fr; }
+            .service-row-body { padding: 28px 32px; }
+        }
+        @media (max-width: 820px) {
+            .services-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+            .services-body { grid-template-columns: 1fr; }
+            .services-desc { position: static; }
+            .services-header-count { text-align: left; }
+            .service-row, .service-row:nth-child(even) {
+                grid-template-columns: 1fr;
+            }
+            .service-row:nth-child(even) .service-row-img { order: 0; }
+            .service-row:nth-child(even) .service-row-body { order: 1; }
+            .service-row-img { height: 200px; }
+            .service-row-body { padding: 24px 22px; }
+        }
+
+
+
+        /* ── REVIEWS ── */
+        .reviews { padding: 110px 48px; background: var(--sand-light); }
+        .reviews-inner { max-width: 1280px; margin: 0 auto; }
+        .reviews-header { margin-bottom: 52px; }
+        .reviews-header h2 { font-size: clamp(2rem, 3.2vw, 2.8rem); }
+        .reviews-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+        .review-card { background: white; border-radius: 18px; padding: 30px; box-shadow: 0 2px 18px rgba(30,20,16,0.05); transition: all 0.32s; }
+        .review-card:hover { transform: translateY(-4px); box-shadow: 0 14px 44px rgba(30,20,16,0.1); }
+        .review-stars { color: var(--bronze); font-size: 0.88rem; letter-spacing: 3px; margin-bottom: 16px; }
+        .review-quote { font-family:'Playfair Display',serif; font-size: 1.08rem; line-height: 1.65; color: var(--deep); margin-bottom: 22px; font-style: italic; font-weight: 700; }
+        .review-author { display: flex; align-items: center; gap: 12px; }
+        .review-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--sand), var(--bronze)); display: flex; align-items: center; justify-content: center; font-family:'Playfair Display',serif; font-size: 0.95rem; color: white; font-weight: 700; flex-shrink: 0; }
+        .review-name { font-weight: 700; font-size: 0.88rem; color: var(--deep); }
+        .review-meta { font-size: 0.76rem; color: var(--coffee); margin-top: 2px; }
+
+        /* ── BOTTOM GALLERY ── */
+        .bottom-gallery { padding: 56px 48px; }
+        .bottom-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1280px; margin: 0 auto; }
+        .bottom-grid .strip-item { border-radius: 18px; height: 300px; }
+
+        /* ── CONTACT ── */
+        .contact { padding: 0; background: var(--cream); margin-bottom: 80px; }
+        .contact-inner { max-width: 100%; }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; min-height: 700px; }
+
+        .contact-left {
+            background: var(--deep);
+            padding: 80px 64px;
+            display: flex; flex-direction: column; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .contact-left::before {
+            content: '';
+            position: absolute; top: -80px; right: -80px;
+            width: 340px; height: 340px;
+            background: radial-gradient(circle, rgba(201,170,135,0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .contact-left::after {
+            content: '';
+            position: absolute; bottom: -60px; left: -60px;
+            width: 260px; height: 260px;
+            background: radial-gradient(circle, rgba(154,108,69,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .contact-left .section-tag { color: #D4A97A; margin-bottom: 18px; }
+        .contact-left h2 { font-size: clamp(1.8rem, 2.8vw, 2.6rem); color: white; line-height: 1.2; margin-bottom: 16px; }
+        .contact-left p.contact-intro { color: rgba(255,255,255,0.55); font-weight: 300; font-size: 0.88rem; line-height: 1.85; margin-bottom: 44px; max-width: 360px; }
+
+        .contact-details { display: flex; flex-direction: column; gap: 14px; }
+        .contact-detail {
+            display: flex; align-items: center; gap: 16px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px; text-decoration: none; color: white;
+            transition: all 0.25s;
+        }
+        .contact-detail:hover { background: rgba(212,169,122,0.1); border-color: rgba(212,169,122,0.3); transform: translateX(5px); }
+        .contact-detail-icon {
+            width: 42px; height: 42px; border-radius: 10px;
+            background: rgba(201,170,135,0.15);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .contact-detail-icon svg { stroke: #D4A97A; }
+        .contact-detail-text strong { display: block; font-size: 0.84rem; font-weight: 700; color: white; }
+        .contact-detail-text span { font-size: 0.76rem; color: rgba(255,255,255,0.45); }
+
+        .contact-trust {
+            margin-top: 44px; padding-top: 36px;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            display: flex; gap: 28px;
+        }
+        .contact-trust-item { text-align: center; }
+        .contact-trust-item strong { display: block; font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #D4A97A; font-weight: 700; line-height: 1; }
+        .contact-trust-item span { font-size: 0.68rem; color: rgba(255,255,255,0.38); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; display: block; }
+
+        .contact-right {
+            background: white;
+            padding: 80px 64px;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .contact-right h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--deep); margin-bottom: 6px; }
+        .contact-right p.form-sub { font-size: 0.84rem; color: var(--coffee); font-weight: 300; margin-bottom: 32px; }
+
+        .contact-form-wrap { background: none; border-radius: 0; padding: 0; border: none; box-shadow: none; }
+        .form-group { margin-bottom: 17px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+        label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--coffee); margin-bottom: 7px; letter-spacing: 0.5px; text-transform: uppercase; }
+        input, textarea, select { width: 100%; padding: 12px 15px; border: 1.5px solid var(--stone); border-radius: 10px; background: var(--cream); color: var(--deep); font-family:'Plus Jakarta Sans',sans-serif; font-size: 0.88rem; transition: border-color 0.25s; outline: none; appearance: none; }
+        input:focus, textarea:focus, select:focus { border-color: var(--bronze); background: white; }
+        input::placeholder, textarea::placeholder { color: #c0b5aa; }
+        textarea { resize: none; }
+        .form-submit { width: 100%; margin-top: 4px; font-size: 0.92rem; padding: 14px; border-radius: 10px; position: relative; overflow: hidden; }
+        .form-submit::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.28) 50%, transparent 100%);
+            animation: btnShimmer 2.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes btnShimmer {
+            0%   { left: -100%; }
+            50%  { left: 150%; }
+            100% { left: 150%; }
+        }
+        .form-submit:hover { background: white; transform: translateY(-2px); box-shadow: 0 10px 32px rgba(0,0,0,0.18); }
+        .form-submit:hover::after { animation: none; }
+
+        .success-msg { display: none; text-align: center; padding: 26px; color: var(--bronze); font-family:'Playfair Display',serif; font-size: 1.4rem; font-style: italic; }
+
+        @media (max-width: 1100px) {
+            .contact-left, .contact-right { padding: 60px 44px; }
+        }
+        @media (max-width: 820px) {
+            .contact-grid { grid-template-columns: 1fr; }
+            .contact-left { padding: 52px 24px; }
+            .contact-right { padding: 48px 24px; }
+            .contact-trust { gap: 20px; }
+            .form-row-2 { grid-template-columns: 1fr; }
+        }
+
+        /* ── FOOTER ── */
+        .footer { background: var(--deep); padding: 76px 0 0; }
+        .footer-inner { max-width: 1280px; margin: 0 auto; padding: 0 48px 52px; }
+        .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 52px; }
+        .footer-brand p { color: var(--stone); font-weight: 300; font-size: 0.86rem; margin-top: 13px; line-height: 1.8; max-width: 265px; }
+        .footer h4 { font-family:'Plus Jakarta Sans',sans-serif; color: var(--sand); font-size: 0.7rem; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 20px; }
+        .footer-links { display: flex; flex-direction: column; gap: 10px; }
+        .footer-links a { color: var(--stone); text-decoration: none; font-size: 0.86rem; font-weight: 300; transition: color 0.2s; }
+        .footer-links a:hover { color: var(--sand); }
+
+        /* Social links — WHITE SVG icons */
+        .social-links { display: flex; flex-direction: column; gap: 12px; }
+        .social-link { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--stone); font-size: 0.86rem; font-weight: 300; transition: color 0.2s; }
+        .social-link:hover { color: var(--sand); }
+        .social-link:hover .social-icon { background: var(--bronze); }
+        .social-icon { width: 34px; height: 34px; border-radius: 8px; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; transition: background 0.25s; flex-shrink: 0; }
+
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.06); text-align: center; padding: 20px 48px; color: rgba(255,255,255,0.2); font-size: 0.76rem; }
+
+        /* ══════════════════════════════
+           ANIMATIONS
+        ══════════════════════════════ */
+
+        /* ── Scroll reveal ── */
+        @keyframes revealFadeUp {
+            0%   { opacity: 0; transform: translateY(40px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .reveal.active {
+            animation: revealFadeUp 0.75s cubic-bezier(0.22,1,0.36,1) 0.3s both;
+        }
+        .reveal-delay-1.active { animation-delay: 0.42s; }
+        .reveal-delay-2.active { animation-delay: 0.54s; }
+        .reveal-delay-3.active { animation-delay: 0.66s; }
+
+        /* ── Service row box animations ── */
+        
+            100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        
+        
+        
+        
+        
+        
+        
+
+        /* Review cards — smooth fade + slide up with stagger */
+        @keyframes reviewFadeUp {
+            0%   { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .review-card {
+            background: white; border-radius: 18px; padding: 30px;
+            box-shadow: 0 2px 18px rgba(30,20,16,0.05);
+            transition: box-shadow 0.32s, transform 0.32s;
+            opacity: 1; transform: none;
+        }
+        .review-card.active {
+            animation: reviewFadeUp 0.65s cubic-bezier(0.16,1,0.3,1) forwards;
+        }
+        .review-card.active:nth-child(2) { animation-delay: 0.1s; }
+        .review-card.active:nth-child(3) { animation-delay: 0.2s; }
+        .review-card.active:nth-child(4) { animation-delay: 0.1s; }
+        .review-card.active:nth-child(5) { animation-delay: 0.2s; }
+        .review-card.active:nth-child(6) { animation-delay: 0.3s; }
+        .review-card:hover { transform: translateY(-5px) !important; box-shadow: 0 18px 48px rgba(30,20,16,0.12); }
+
+        /* Success message — bounce in with checkmark */
+        @keyframes successBounce {
+            0%   { opacity: 0; transform: scale(0.7) translateY(20px); }
+            55%  { transform: scale(1.08) translateY(-4px); }
+            80%  { transform: scale(0.97) translateY(1px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes checkDraw {
+            0%   { stroke-dashoffset: 60; opacity: 0; }
+            30%  { opacity: 1; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .success-msg {
+            display: none; text-align: center; padding: 40px 26px;
+            color: #C48A55; font-family: 'Playfair Display', serif;
+            font-size: 1.3rem; font-style: italic;
+            flex-direction: column; align-items: center; gap: 16px;
+        }
+        .success-msg.show {
+            display: flex;
+            animation: successBounce 0.7s cubic-bezier(0.22,1,0.36,1) forwards;
+        }
+        .success-icon {
+            width: 64px; height: 64px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--sand-light), var(--sand));
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 20px rgba(154,108,69,0.25);
+        }
+        .success-icon svg { overflow: visible; }
+        .success-icon .check {
+            stroke-dasharray: 60;
+            stroke-dashoffset: 60;
+            animation: checkDraw 0.6s ease 0.35s forwards;
+        }
+        .success-title { font-size: 1.5rem; color: var(--deep); margin-bottom: 4px; }
+        .success-sub { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.9rem; color: var(--coffee); font-style: normal; font-weight: 300; }
+
+        /* ══════════════════════════════
+           RESPONSIVE
+        ══════════════════════════════ */
+        @media (max-width: 1100px) {
+            .navbar { padding: 18px 28px; }
+            .hero-content { padding: 140px 28px 90px; }
+            .gallery-strip, .bottom-gallery { padding: 44px 28px; }
+            .about, .pricing, .services, .reviews, .contact { padding: 80px 28px; }
+            .pricing-grid { grid-template-columns: 1fr 1fr; }
+            .reviews-grid { grid-template-columns: 1fr 1fr; }
+            .footer-inner { padding: 0 28px 46px; }
+        }
+
+        @media (max-width: 820px) {
+            .desktop-nav, .btn-cta { display: none; }
+            .hamburger { display: flex; }
+            .navbar { padding: 16px 20px; }
+
+            .hero-content { padding: 100px 22px 80px; }
+            .hero h1 { font-size: clamp(2.4rem, 8.5vw, 3.2rem); max-width: 100%; }
+            .hero-desc { font-size: 0.96rem; }
+            .hero-stats { flex-wrap: wrap; max-width: 100%; }
+            .hero-stat { flex: 1 1 33%; padding: 14px 10px; }
+            .stat-num { font-size: 1.6rem; }
+            .hero-actions { gap: 10px; }
+            .btn-primary, .btn-ghost { padding: 12px 24px; font-size: 0.86rem; }
+
+            .gallery-strip, .bottom-gallery { padding: 36px 16px; }
+            .strip-grid, .bottom-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .strip-item, .bottom-grid .strip-item { height: 200px; }
+
+            .about, .pricing, .services, .reviews, .contact { padding: 68px 20px; }
+            .about-inner { grid-template-columns: 1fr; gap: 36px; }
+            .about-visual { order: -1; }
+            .about-img-wrap { height: 280px; }
+            .about-badge-float { width: 88px; height: 88px; top: -10px; right: -10px; }
+            .about-badge-float span:first-child { font-size: 1.4rem; }
+
+            .pricing-grid { grid-template-columns: 1fr; gap: 12px; }
+            .price-card.featured { order: -1; }
+
+
+            .reviews-grid { grid-template-columns: 1fr; }
+
+            .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+            .contact-form-wrap { padding: 28px 18px; }
+            .form-row-2 { grid-template-columns: 1fr; }
+
+            .footer-inner { padding: 0 20px 40px; }
+            .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+            .footer-brand p { max-width: 100%; }
+            .footer-bottom { padding: 18px 20px; }
+        }
+
+        @media (max-width: 440px) {
+            .hero h1 { font-size: 2.1rem; }
+            .hero-stats { gap: 0; }
+            .strip-grid { grid-template-columns: 1fr 1fr; }
+            .bottom-grid { grid-template-columns: 1fr 1fr; }
+            .stat-num { font-size: 1.4rem; }
+        }
+
+        /* ══ SCROLL ANIMATIONS ══ */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0)   scale(1);    }
+        }
+        @keyframes slideInService {
+            from { opacity: 0; transform: translateX(-36px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Visible by default — JS will reset to hidden before animating */
+        .reveal { opacity: 1; transform: none; }
+        .reveal.will-animate { opacity: 0; transform: translateY(40px) scale(0.97); }
+        .reveal.active {
+            animation: fadeUp 0.75s cubic-bezier(0.22,1,0.36,1) 0.2s both;
+        }
+        .reveal-delay-1.active { animation-delay: 0.32s; }
+        .reveal-delay-2.active { animation-delay: 0.44s; }
+        .reveal-delay-3.active { animation-delay: 0.56s; }
+
+        
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing" style="left:-100px;top:-100px;"></div>
+
+<!-- ═══ HEADER ═══ -->
+<header class="header" id="header">
+    <nav class="navbar">
+        <a href="#home" class="logo-wrap">
+            <img src="l3.png" class="logo-img" alt="Next To You Logo">
+            <div class="logo-text">Next<span>To</span>You</div>
+        </a>
+        <div class="desktop-nav">
+            <a href="#about">Geschichte</a>
+            <a href="#pricing">Preise</a>
+            <a href="#services">Leistungen</a>
+            <a href="#reviews">Referenzen</a>
+            <a href="#contact">Kontakt</a>
+        </div>
+        <a href="#contact" class="btn-cta">Erstgespräch →</a>
+        <button class="hamburger" id="hamburger" aria-label="Menü">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+</header>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+    <a href="#about"    onclick="closeMobile()">Geschichte</a>
+    <a href="#pricing"  onclick="closeMobile()">Preise</a>
+    <a href="#services" onclick="closeMobile()">Leistungen</a>
+    <a href="#reviews"  onclick="closeMobile()">Referenzen</a>
+    <a href="#contact"  onclick="closeMobile()">Kontakt</a>
+    <a href="#contact" class="mobile-cta" onclick="closeMobile()">Erstgespräch vereinbaren</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="home" class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <p class="hero-brand-line">Next To You</p>
+        <h1>Hands that <em>help,</em><br>hearts that care.</h1>
+        <p class="hero-desc">Erstklassige Begleitung und Organisation für Familien — Sicherheit für Ihre Kinder und wertvolle Freiräume für Sie.</p>
+        <div class="hero-actions">
+            <a href="#contact" class="btn-primary">Erstgespräch vereinbaren</a>
+            <a href="#services" class="btn-ghost">Leistungen entdecken</a>
+        </div>
+        <div class="hero-stats">
+            <div class="hero-stat"><span class="stat-num">100+</span><span class="stat-label">Familien betreut</span></div>
+            <div class="hero-stat"><span class="stat-num">5 ★</span><span class="stat-label">Bewertung</span></div>
+            <div class="hero-stat"><span class="stat-num">100%</span><span class="stat-label">Vertrauen</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ MARQUEE ═══ -->
+<div class="marquee-wrap">
+    <div class="marquee-track">
+        <div class="marquee-item"><span>Kinderbegleitung</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Hausaufgabenhilfe</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Alltagsorganisation</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Terminbegleitung</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Seniorenbetreuung</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Online-Beratung</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Einkaufshilfe</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Kinderbegleitung</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Hausaufgabenhilfe</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Alltagsorganisation</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Terminbegleitung</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Seniorenbetreuung</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Online-Beratung</span><div class="marquee-dot"></div></div>
+        <div class="marquee-item"><span>Einkaufshilfe</span><div class="marquee-dot"></div></div>
+    </div>
+</div>
+
+<!-- ═══ GALLERY STRIP ═══ -->
+<section class="gallery-strip">
+    <div class="strip-grid">
+        <div class="strip-item reveal"><img src="photo5.jpg" alt="Impression 1"></div>
+        <div class="strip-item reveal reveal-delay-1"><img src="photo2.jpg" alt="Impression 2"></div>
+        <div class="strip-item reveal reveal-delay-2"><img src="photo3.jpg" alt="Impression 3"></div>
+        <div class="strip-item reveal reveal-delay-3"><img src="photo4.jpg" alt="Impression 4"></div>
+    </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about" class="about">
+    <div class="about-inner">
+        <div class="reveal">
+            <p class="section-tag">Unsere Geschichte</p>
+            <h2>Wo Organisation auf <em>menschliche Wärme</em> trifft</h2>
+            <p>Die Idee zu Next to You entstand aus einer einfachen Beobachtung: Viele Menschen fühlen sich im Alltag allein gelassen. Wir schaffen eine Brücke zwischen professioneller Organisation und menschlicher Wärme.</p>
+            <p>Jeder Klient ist einzigartig — daher passen wir unsere Unterstützung individuell an Ihre Bedürfnisse an. Von den ersten Lebensjahren bis ins hohe Alter begleiten wir Sie durch den Alltag.</p>
+            <div class="about-cta"><a href="#contact" class="btn-dark">Kontakt aufnehmen</a></div>
+        </div>
+        <div class="about-visual reveal reveal-delay-2">
+            <div class="about-img-wrap"><img src="photo9.jpg" alt="About Next To You"></div>
+            <div class="about-badge-float"><span>100%</span><span>Vertrauen</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section id="pricing" class="pricing">
+    <div class="pricing-inner">
+        <p class="section-tag-light">Transparente Preise</p>
+        <h2>Fair. Klar. Für jeden zugänglich.</h2>
+        <p class="pricing-sub">Unsere Preise beinhalten alle Fahrtkosten innerhalb Shkodras. Qualität, Fairness und Vertrauen stehen im Vordergrund.</p>
+        <div class="pricing-grid">
+            <div class="price-card reveal">
+                <span class="price-tag-label">Einzelstunde</span>
+                <div class="price-amount"><sup>€</sup>10–15</div>
+                <p class="price-period">pro Stunde · je nach Leistung</p>
+                <ul class="price-features">
+                    <li>Flexible Buchung</li><li>Alle Dienstleistungen</li>
+                    <li>Fahrtkosten inklusive</li><li>Keine Bindung</li>
+                </ul>
+            </div>
+            <div class="price-card reveal reveal-delay-1">
+                <span class="price-tag-label">Tagespaket</span>
+                <div class="price-amount"><sup>€</sup>50</div>
+                <p class="price-period">4 Stunden · für Gelegenheiten</p>
+                <ul class="price-features">
+                    <li>4 Stunden Leistung</li><li>Alle Dienstleistungen</li>
+                    <li>Fahrtkosten inklusive</li><li>Flexibel einsetzbar</li>
+                </ul>
+            </div>
+            <div class="price-card featured reveal reveal-delay-2">
+                <span class="price-tag-label">Wochenpaket</span>
+                <div class="price-amount"><sup>€</sup>230</div>
+                <p class="price-period">20 Stunden · beliebteste Wahl</p>
+                <ul class="price-features">
+                    <li>20 Stunden Leistung</li><li>Alle Dienstleistungen</li>
+                    <li>Fahrtkosten inklusive</li><li>Bis zu 10% Rabatt</li>
+                </ul>
+                <p class="price-note">Ideal für Familien mit Kindern</p>
+            </div>
+            <div class="price-card reveal reveal-delay-3">
+                <span class="price-tag-label">Monatspaket</span>
+                <div class="price-amount"><sup>€</sup>850</div>
+                <p class="price-period">80 Stunden · maximale Entlastung</p>
+                <ul class="price-features">
+                    <li>80 Stunden Leistung</li><li>Alle Dienstleistungen</li>
+                    <li>Fahrtkosten inklusive</li><li>Bis zu 10% Rabatt</li>
+                </ul>
+                <p class="price-note">Stammkunden &amp; Senioren: +10% Rabatt</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ SERVICES ═══ -->
+<section id="services" class="services">
+    <div class="services-inner">
+        <div class="services-header reveal">
+            <div class="services-header-left">
+                <p class="section-tag">Unsere Leistungen</p>
+                <h2>Maßgeschneidert für jedes Alter</h2>
+            </div>
+        </div>
+        <div class="services-body">
+            <p class="services-desc reveal">Vom Kleinkind bis zum Senior — wir passen unsere Unterstützung individuell an jede Altersgruppe an.</p>
+            <div class="services-rows">
+
+        <!-- Row 1 -->
+        <div class="service-row reveal">
+            <div class="service-row-img">
+                <img src="baby.jpg" alt="Kleinkinder">
+                <div class="service-row-img-overlay"></div>
+                
+                <span class="service-row-age">0 – 5 Jahre</span>
+            </div>
+            <div class="service-row-body">
+                <div class="service-row-label">Kleinkinder</div>
+                <h3>Die ersten kostbaren Jahre</h3>
+                <p class="service-row-desc">Unsere Betreuerinnen schaffen eine liebevolle Umgebung, in der sich Ihr Kind sicher und geborgen fühlt — zu Hause und unterwegs.</p>
+                <div class="service-row-tags">
+                    <span class="service-row-tag">Betreuung Zuhause</span>
+                    <span class="service-row-tag">Ausflüge</span>
+                    <span class="service-row-tag">Mahlzeiten</span>
+                    <span class="service-row-tag">Schlafbegleitung</span>
+                    <span class="service-row-tag">Kinderarzt</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2 (reversed) -->
+        <div class="service-row reveal reveal-delay-1">
+            <div class="service-row-img">
+                <img src="kid.jpg" alt="Grundschulkinder">
+                <div class="service-row-img-overlay"></div>
+                
+                <span class="service-row-age">6 – 10 Jahre</span>
+            </div>
+            <div class="service-row-body">
+                <div class="service-row-label">Grundschulkinder</div>
+                <h3>Lernen, spielen und entdecken</h3>
+                <p class="service-row-desc">Wir begleiten Ihre Kinder sicher durch den Schulalltag, helfen bei Hausaufgaben und fördern ihre Interessen und Hobbys.</p>
+                <div class="service-row-tags">
+                    <span class="service-row-tag">Schulbegleitung</span>
+                    <span class="service-row-tag">Hausaufgaben</span>
+                    <span class="service-row-tag">Sport &amp; Hobbys</span>
+                    <span class="service-row-tag">Mittagessen</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="service-row reveal">
+            <div class="service-row-img">
+                <img src="k4.jpg" alt="Jugendliche">
+                <div class="service-row-img-overlay"></div>
+                
+                <span class="service-row-age">11 – 15 Jahre</span>
+            </div>
+            <div class="service-row-body">
+                <div class="service-row-label">Jugendliche</div>
+                <h3>Begleitung in der Entwicklungsphase</h3>
+                <p class="service-row-desc">Vertrauensvolle Unterstützung, die Selbständigkeit fördert und jungen Menschen durch die Herausforderungen des Teenagealters hilft.</p>
+                <div class="service-row-tags">
+                    <span class="service-row-tag">Nachhilfe</span>
+                    <span class="service-row-tag">Prüfungsvorbereitung</span>
+                    <span class="service-row-tag">Schulprojekte</span>
+                    <span class="service-row-tag">Freizeitbegleitung</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 4 (reversed) -->
+        <div class="service-row reveal reveal-delay-1">
+            <div class="service-row-img">
+                <img src="k2.jpg" alt="Heranwachsende">
+                <div class="service-row-img-overlay"></div>
+                
+                <span class="service-row-age">16 – 18 Jahre</span>
+            </div>
+            <div class="service-row-body">
+                <div class="service-row-label">Heranwachsende</div>
+                <h3>Auf dem Weg in die Selbständigkeit</h3>
+                <p class="service-row-desc">Unterstützung beim Übergang ins Erwachsenenleben: Bewerbungen, Behördengänge und Orientierung für eine selbstbestimmte Zukunft.</p>
+                <div class="service-row-tags">
+                    <span class="service-row-tag">Bewerbungen</span>
+                    <span class="service-row-tag">Behördengänge</span>
+                    <span class="service-row-tag">Zukunftsplanung</span>
+                    <span class="service-row-tag">Online-Beratung</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 5 -->
+        <div class="service-row reveal">
+            <div class="service-row-img">
+                <img src="g1.jpg" alt="Senioren">
+                <div class="service-row-img-overlay"></div>
+                
+                <span class="service-row-age">60+ Jahre</span>
+            </div>
+            <div class="service-row-body">
+                <div class="service-row-label">Senioren</div>
+                <h3>Würde, Wärme und Fürsorge</h3>
+                <p class="service-row-desc">Besonders einfühlsame Begleitung für Senioren im Alltag — mit dem Respekt und der Aufmerksamkeit, die jeder verdient. Stammkunden erhalten bis zu 10% Rabatt.</p>
+                <div class="service-row-tags">
+                    <span class="service-row-tag">Arztbesuche</span>
+                    <span class="service-row-tag">Einkäufe</span>
+                    <span class="service-row-tag">Haushalt</span>
+                    <span class="service-row-tag">Gesellschaft</span>
+                    <span class="service-row-tag">Behördengänge</span>
+                </div>
+            </div>
+        </div>
+        </div><!-- end services-rows -->
+        </div><!-- end services-body -->
+    </div>
+</section>
+
+<!-- ═══ REVIEWS ═══ -->
+<section id="reviews" class="reviews">
+    <div class="reviews-inner">
+        <div class="reviews-header reveal">
+            <p class="section-tag">Was unsere Kunden sagen</p>
+            <h2>Echte Geschichten, echtes Vertrauen</h2>
+        </div>
+        <div class="reviews-grid">
+            <div class="review-card reveal">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-quote">"Next To You hat unser Familienleben verändert. Professionell, liebevoll und absolut zuverlässig."</p>
+                <div class="review-author"><div class="review-avatar">ML</div><div><div class="review-name">Marina L.</div><div class="review-meta">Mutter von zwei Kindern · Shkodra</div></div></div>
+            </div>
+            <div class="review-card reveal reveal-delay-1">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-quote">"Mein Vater ist 74 und bekommt regelmäßig Unterstützung. Das Team ist so einfühlsam — er fühlt sich wie ein König behandelt."</p>
+                <div class="review-author"><div class="review-avatar">AK</div><div><div class="review-name">Ardian K.</div><div class="review-meta">Sohn eines Senioren-Klienten</div></div></div>
+            </div>
+            <div class="review-card reveal reveal-delay-2">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-quote">"Die Hausaufgabenhilfe ist fantastisch. Die Noten meines Sohnes haben sich verbessert und er freut sich sogar auf die Lernzeit!"</p>
+                <div class="review-author"><div class="review-avatar">BM</div><div><div class="review-name">Blerina M.</div><div class="review-meta">Mutter · Wochenpaket-Kundin</div></div></div>
+            </div>
+            <div class="review-card reveal">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-quote">"Als alleinerziehende Mutter war ich am Limit. Next To You hat mir das Gefühl gegeben, nicht allein zu sein."</p>
+                <div class="review-author"><div class="review-avatar">EH</div><div><div class="review-name">Elona H.</div><div class="review-meta">Alleinerziehende Mutter · Shkodra</div></div></div>
+            </div>
+            <div class="review-card reveal reveal-delay-1">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-quote">"Die Preise sind absolut fair und transparent. Wir zahlen das Monatspaket und haben nie das Gefühl zu viel zu zahlen."</p>
+                <div class="review-author"><div class="review-avatar">GD</div><div><div class="review-name">Gjon D.</div><div class="review-meta">Monatspaket-Kunde · Shkodra</div></div></div>
+            </div>
+            <div class="review-card reveal reveal-delay-2">
+                <div class="review-stars">★★★★★</div>
+                <p class="review-quote">"Die Unterstützung hat meiner Tochter geholfen, wieder Selbstvertrauen zu finden. Ich empfehle es wärmstens!"</p>
+                <div class="review-author"><div class="review-avatar">SR</div><div><div class="review-name">Shkëlzen R.</div><div class="review-meta">Vater · Wochenpaket-Kunde</div></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ BOTTOM GALLERY ═══ -->
+<section class="bottom-gallery">
+    <div class="bottom-grid">
+        <div class="strip-item reveal"><img src="photo9.jpg" alt="Impression 5"></div>
+        <div class="strip-item reveal reveal-delay-1"><img src="photo10.jpg" alt="Impression 6"></div>
+        <div class="strip-item reveal reveal-delay-2"><img src="photo11.jpg" alt="Impression 7"></div>
+        <div class="strip-item reveal reveal-delay-3"><img src="photo12.png" alt="Impression 8"></div>
+    </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact" class="contact">
+    <div class="contact-inner">
+        <div class="contact-grid">
+            <!-- Left: dark info panel -->
+            <div class="contact-left reveal">
+                <p class="section-tag">Kontakt aufnehmen</p>
+                <h2>Lassen Sie uns Ihren Alltag leichter machen.</h2>
+                <p class="contact-intro">Wir sind für Sie da — für ein unverbindliches Erstgespräch, Fragen zu unseren Leistungen oder eine direkte Buchung.</p>
+
+                <div class="contact-details">
+                    <a href="https://www.instagram.com/nexttoyou.services" target="_blank" class="contact-detail">
+                        <div class="contact-detail-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/></svg>
+                        </div>
+                        <div class="contact-detail-text">
+                            <strong>Instagram</strong>
+                            <span>@nexttoyou.services</span>
+                        </div>
+                    </a>
+                    <a href="mailto:nexttoyou.services@gmail.com" class="contact-detail">
+                        <div class="contact-detail-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
+                        </div>
+                        <div class="contact-detail-text">
+                            <strong>E-Mail</strong>
+                            <span>nexttoyou.services@gmail.com</span>
+                        </div>
+                    </a>
+                    <a href="https://www.nexttoyou.com" target="_blank" class="contact-detail">
+                        <div class="contact-detail-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        </div>
+                        <div class="contact-detail-text">
+                            <strong>Website</strong>
+                            <span>www.nexttoyou.com</span>
+                        </div>
+                    </a>
+                    <div class="contact-detail" style="cursor:default;">
+                        <div class="contact-detail-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </div>
+                        <div class="contact-detail-text">
+                            <strong>Standort</strong>
+                            <span>Shkodra, Albanien</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-trust">
+                    <div class="contact-trust-item">
+                        <strong>100+</strong>
+                        <span>Familien</span>
+                    </div>
+                    <div class="contact-trust-item">
+                        <strong>5 ★</strong>
+                        <span>Bewertung</span>
+                    </div>
+                    <div class="contact-trust-item">
+                        <strong>100%</strong>
+                        <span>Vertrauen</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: form -->
+            <div class="contact-right reveal reveal-delay-2">
+                <h3>Schreiben Sie uns</h3>
+                <p class="form-sub">Wir antworten so schnell wie möglich — meist innerhalb von 24 Stunden.</p>
+                <div class="contact-form-wrap">
+                    <form id="contactForm">
+                        <div class="form-row-2">
+                            <div class="form-group"><label>Vorname</label><input type="text" placeholder="Maria" required></div>
+                            <div class="form-group"><label>Nachname</label><input type="text" placeholder="Mustermann" required></div>
+                        </div>
+                        <div class="form-group"><label>E-Mail-Adresse</label><input type="email" placeholder="ihre@email.com" required></div>
+                        <div class="form-group"><label>Telefonnummer</label><input type="tel" placeholder="+355 ..."></div>
+                        <div class="form-group">
+                            <label>Gewünschte Leistung</label>
+                            <select>
+                                <option value="">Bitte wählen...</option>
+                                <option>Kinderbetreuung (0–5 Jahre)</option>
+                                <option>Schulkindbetreuung (6–10 Jahre)</option>
+                                <option>Jugendbegleitung (11–15 Jahre)</option>
+                                <option>Begleitung (16–18 Jahre)</option>
+                                <option>Seniorenbetreuung (60+)</option>
+                                <option>Alltagsorganisation</option>
+                                <option>Online-Beratung</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Ihre Nachricht</label><textarea placeholder="Wie können wir Ihnen helfen?" rows="4" required></textarea></div>
+                        <button type="submit" class="btn-primary form-submit">Nachricht senden →</button>
+                    </form>
+                    <div id="success" class="success-msg">
+                        <div class="success-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                                <polyline class="check" points="4,13 9,18 20,7" stroke="#9A6C45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="success-title">Vielen Dank!</div>
+                        <div class="success-sub">Wir melden uns so schnell wie möglich bei Ihnen.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="#home" class="logo-wrap" style="display:inline-flex;">
+                    <img src="l3.png" class="logo-img" alt="Next To You Logo">
+                    <div class="logo-text">Next<span>To</span>You</div>
+                </a>
+                <p>Exzellenz in der Alltagsbegleitung. Für Sie da — von den ersten Lebensjahren bis ins hohe Alter. Shkodra, Albanien.</p>
+            </div>
+            <div>
+                <h4>Rechtliches</h4>
+                <div class="footer-links">
+                    <a href="#">Impressum</a>
+                    <a href="#">Datenschutz</a>
+                    <a href="#">AGB</a>
+                </div>
+            </div>
+            <div>
+                <h4>Folgen Sie uns</h4>
+                <div class="social-links">
+                    <!-- Instagram — white SVG -->
+                    <a href="https://www.instagram.com/nexttoyou.services" target="_blank" class="social-link">
+                        <div class="social-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="2" width="20" height="20" rx="5"/>
+                                <circle cx="12" cy="12" r="4"/>
+                                <circle cx="17.5" cy="6.5" r="0.5" fill="white"/>
+                            </svg>
+                        </div>
+                        @nexttoyou.services
+                    </a>
+                    <!-- Email — white SVG -->
+                    <a href="mailto:nexttoyou.services@gmail.com" class="social-link">
+                        <div class="social-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <polyline points="2,4 12,13 22,4"/>
+                            </svg>
+                        </div>
+                        nexttoyou.services@gmail.com
+                    </a>
+                    <!-- Website — white SVG -->
+                    <a href="https://www.nexttoyou.com" target="_blank" class="social-link">
+                        <div class="social-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="2" y1="12" x2="22" y2="12"/>
+                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                            </svg>
+                        </div>
+                        www.nexttoyou.com
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 Next To You. Alle Rechte vorbehalten. · Shkodra, Albanien</p>
+    </div>
+</footer>
+<script>
+/* ── Cursor ring ── */
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    if (ring) {
+        let rx=0,ry=0,mx=0,my=0;
+        document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+        (function tick(){
+            rx+=(mx-rx)*.10; ry+=(my-ry)*.10;
+            ring.style.left=rx+'px'; ring.style.top=ry+'px';
+            requestAnimationFrame(tick);
+        })();
+        document.querySelectorAll('a,button').forEach(el=>{
+            el.addEventListener('mouseenter',()=>{
+                ring.style.width='36px'; ring.style.height='36px';
+                ring.style.borderColor='rgba(201,170,135,0.9)';
+                ring.style.background='rgba(201,170,135,0.07)';
+            });
+            el.addEventListener('mouseleave',()=>{
+                ring.style.width='22px'; ring.style.height='22px';
+                ring.style.borderColor='rgba(201,170,135,0.6)';
+                ring.style.background='transparent';
+            });
+        });
+    }
+
+    /* ── Fixed header background on scroll ── */
+    window.addEventListener('scroll',()=>{
+        document.getElementById('header').classList.toggle('scrolled', scrollY > 50);
+    });
+
+    /* ── Hero subtle zoom on load ── */
+    window.addEventListener('load',()=>{ document.querySelector('.hero').classList.add('loaded'); });
+
+    /* ── Hamburger / mobile menu ── */
+    const hbg = document.getElementById('hamburger');
+    const mob = document.getElementById('mobileMenu');
+    hbg.addEventListener('click',()=>{
+        hbg.classList.toggle('open');
+        mob.classList.toggle('open');
+        document.body.style.overflow = mob.classList.contains('open') ? 'hidden' : '';
+    });
+    function closeMobile(){
+        hbg.classList.remove('open');
+        mob.classList.remove('open');
+        document.body.style.overflow='';
+    }
+
+    /* ── Scroll reveal — general elements ── */
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('will-animate'));
+    const obs = new IntersectionObserver(entries=>{
+        entries.forEach(e=>{
+            if(e.isIntersecting){
+                e.target.classList.remove('will-animate');
+                e.target.classList.add('active');
+                obs.unobserve(e.target);
+            }
+        });
+    },{threshold:0.06, rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+
+
+    /* ── Review card pop-in (staggered) ── */
+    const reviewObs = new IntersectionObserver(entries=>{
+        entries.forEach((e,i)=>{
+            if(e.isIntersecting){
+                const delay = parseFloat(e.target.dataset.delay||0);
+         
+                reviewObs.unobserve(e.target);
+            }
+        });
+    },{threshold:0.1});
+    document.querySelectorAll('.review-card').forEach((card,i)=>{
+        card.dataset.delay = i * 100;
+        reviewObs.observe(card);
+    });
+
+    /* Contact form */
+    document.getElementById('contactForm').onsubmit=e=>{
+        e.preventDefault();
+        const form = e.target;
+        const wrap = form.parentElement;
+        form.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+        form.style.opacity = '0';
+        form.style.transform = 'translateY(-10px)';
+        setTimeout(()=>{
+            form.style.display='none';
+            const msg = document.getElementById('success');
+            msg.classList.add('show');
+        }, 380);
+    };
+</script>
+</body>
+</html>
